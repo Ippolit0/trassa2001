@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  workflows: write
 jobs:
   bootstrap:
     runs-on: ubuntu-latest
@@ -15,6 +14,7 @@ jobs:
           unzip -o /tmp/project.zip -d /tmp/src
           rm -f trassa2001-v011-part*.b64
           cp -a /tmp/src/trassa2001/. .
+          git checkout -- .github/workflows || true
           git config user.name "bootstrap-bot"
           git config user.email "actions@github.com"
           git add -A
