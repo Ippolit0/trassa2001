@@ -31,8 +31,9 @@ jobs:
       - name: Download export templates 4.3 stable
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot
           unzip -q Godot_v4.3-stable_export_templates.tpz -d ~/.local/share/godot
-          mv ~/.local/share/godot/templates ~/.local/share/godot/export_templates
+            mv ~/.local/share/godot/templates ~/.local/share/godot/export_templates
 
       - name: Use committed release keystore
         run: |
