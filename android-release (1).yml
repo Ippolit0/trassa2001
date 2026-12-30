@@ -1,0 +1,63 @@
+name: Android Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Android SDK уже предустановлен на runner'ах GitHub (ANDROID_HOME),
+      # отдельная установка не нужна — action setup-android падает на
+      # устаревшем пакете «tools».
+
+      # Версия Godot должна совпадать с версией экспорт-шаблона.
+      # Поднять при обновлении движка — синхронно в обоих URL ниже.
+      - name: Download Godot 4.3 stable
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip -d ~/godot
+          sudo mv ~/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Download export templates 4.3 stable
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          unzip -q Godot_v4.3-stable_export_templates.tpz -d ~/.local/share/godot
+          mv ~/.local/share/godot/templates ~/.local/share/godot/export_templates
+
+      - name: Use committed release keystore
+        run: |
+          mkdir -p ~/.android
+          cp trassa2001-release.keystore ~/.android/trassa2001-release.keystore
+
+      - name: Editor warm-up (первый запуск длинный)
+        run: godot --headless --editor --quit
+
+      - name: Export signed release APK
+        env:
+          # ВАЖНО: путь обязан быть абсолютным — YAML не раскрывает '~'.
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: /home/runner/.android/trassa2001-release.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: trassa2001
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: Trassa2001Release
+        run: |
+          mkdir -p build
+          godot --headless --export-release "Android" build/trassa2001_${{ github.ref_name }}.apk
+
+      - name: Publish release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/trassa2001_${{ github.ref_name }}.apk
+          generate_release_notes: true
