@@ -1,0 +1,18 @@
+# Godot
+.godot/
+*.import
+export.cfg
+export_credentials.cfg
+
+# Секреты: кейстор никогда не попадает в репозиторий
+*.keystore
+*.jks
+keystore_b64.txt
+
+# Артефакты сборки
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
