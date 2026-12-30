@@ -32,6 +32,7 @@ jobs:
       - name: Download export templates 4.3 stable
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot
           unzip -q Godot_v4.3-stable_export_templates.tpz -d ~/.local/share/godot
           SRC=$(find ~/.local/share/godot/templates -name 'android_source.zip' | head -1)
           echo "android_source.zip found at: $SRC"
