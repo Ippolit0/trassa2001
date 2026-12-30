@@ -3,6 +3,7 @@ name: Android Release
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,6 +21,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Android SDK уже предустановлен на runner'ах GitHub (ANDROID_HOME),
+      # отдельная установка не нужна — action setup-android падает на
+      # устаревшем пакете «tools».
+
       # Версия Godot должна совпадать с версией экспорт-шаблона.
       # Поднять при обновлении движка — синхронно в обоих URL ниже.
       - name: Download Godot 4.3 stable
@@ -33,7 +38,7 @@ jobs:
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           mkdir -p ~/.local/share/godot
           unzip -q Godot_v4.3-stable_export_templates.tpz -d ~/.local/share/godot
-            mv ~/.local/share/godot/templates ~/.local/share/godot/export_templates
+          mv ~/.local/share/godot/templates ~/.local/share/godot/export_templates
 
       - name: Use committed release keystore
         run: |
@@ -51,10 +56,11 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: Trassa2001Release
         run: |
           mkdir -p build
-          godot --headless --export-release "Android" build/trassa2001_${{ github.ref_name }}.apk
+          godot --headless --export-release "Android" build/trassa2001_${{ (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v0.1.1' }}.apk
 
       - name: Publish release with APK
         uses: softprops/action-gh-release@v2
         with:
-          files: build/trassa2001_${{ github.ref_name }}.apk
+          tag_name: ${{ (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v0.1.1' }}
+          files: build/trassa2001_${{ (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v0.1.1' }}.apk
           generate_release_notes: true
