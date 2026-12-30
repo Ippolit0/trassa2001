@@ -21,10 +21,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # Android SDK уже предустановлен на runner'ах GitHub (ANDROID_HOME),
-      # отдельная установка не нужна — action setup-android падает на
-      # устаревшем пакете «tools».
-
       # Версия Godot должна совпадать с версией экспорт-шаблона.
       # Поднять при обновлении движка — синхронно в обоих URL ниже.
       - name: Download Godot 4.3 stable
@@ -36,9 +32,20 @@ jobs:
       - name: Download export templates 4.3 stable
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
-          mkdir -p ~/.local/share/godot
           unzip -q Godot_v4.3-stable_export_templates.tpz -d ~/.local/share/godot
-          mv ~/.local/share/godot/templates ~/.local/share/godot/export_templates
+          SRC=$(find ~/.local/share/godot/templates -name 'android_source.zip' | head -1)
+          echo "android_source.zip found at: $SRC"
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          cp -v "$SRC" ~/.local/share/godot/export_templates/4.3.stable/android_source.zip
+          ls -la ~/.local/share/godot/export_templates/4.3.stable/
+
+      # Godot 4.3 строит APK через Gradle: шаблон сборки нужно распаковать
+      # в папку android/ проекта (то же, что «Install Android Build Template»).
+      - name: Install Android gradle build template
+        run: |
+          mkdir -p android
+          unzip -q -o ~/.local/share/godot/export_templates/4.3.stable/android_source.zip -d android
+          ls -la android/
 
       - name: Use committed release keystore
         run: |
