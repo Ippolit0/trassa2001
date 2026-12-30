@@ -40,22 +40,16 @@ jobs:
           cp -v "$SRC" ~/.local/share/godot/export_templates/4.3.stable/android_source.zip
           ls -la ~/.local/share/godot/export_templates/4.3.stable/
 
-      # Godot 4.3 строит APK через Gradle: шаблон сборки нужно распаковать
-      # в папку android/ проекта (то же, что «Install Android Build Template»).
-      - name: Install Android gradle build template
-        run: |
-          mkdir -p android
-          unzip -q -o ~/.local/share/godot/export_templates/4.3.stable/android_source.zip -d android
-          ls -la android/
-
       - name: Use committed release keystore
         run: |
           mkdir -p ~/.android
           cp trassa2001-release.keystore ~/.android/trassa2001-release.keystore
 
       - name: Editor warm-up (первый запуск длинный)
-        run: godot --headless --editor --quit
+        run: godot --headless --editor --quit || true
 
+      # Godot сам устанавливает Gradle-шаблон сборки (как «Project → Install
+      # Android Build Template») и затем экспортирует подписанный APK.
       - name: Export signed release APK
         env:
           # ВАЖНО: путь обязан быть абсолютным — YAML не раскрывает '~'.
@@ -64,7 +58,7 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: Trassa2001Release
         run: |
           mkdir -p build
-          godot --headless --export-release "Android" build/trassa2001_${{ (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v0.1.1' }}.apk
+          godot --headless --install-android-build-template --export-release "Android" build/trassa2001_${{ (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v0.1.1' }}.apk
 
       - name: Publish release with APK
         uses: softprops/action-gh-release@v2
