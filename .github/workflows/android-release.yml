@@ -20,9 +20,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       # Версия Godot должна совпадать с версией экспорт-шаблона.
       # Поднять при обновлении движка — синхронно в обоих URL ниже.
       - name: Download Godot 4.3 stable
