@@ -1,0 +1,21 @@
+name: Bootstrap project
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble zip and unpack to repo root
+        run: |
+          cat trassa2001-v011-part*.b64 | base64 -d > /tmp/project.zip
+          unzip -o /tmp/project.zip -d /tmp/src
+          rm -f trassa2001-v011-part*.b64
+          cp -a /tmp/src/trassa2001/. .
+          git config user.name "bootstrap-bot"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Trassa 2001 v0.1.1 - unpack project"
+          git push
